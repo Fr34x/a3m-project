@@ -4,6 +4,31 @@ import random
 def time_stamp(N):
     return [0 for _ in range(N)]
 
+def parse_dat(filename):
+    with open(filename, encoding="utf-8") as file:
+        statements = file.read().split(";")
+
+    data = {}
+    for statement in statements:
+        if not statement.strip():
+            continue
+
+        name, value = statement.split("=", 1)
+        name = name.strip()
+        value = value.strip()
+
+        if name in ("P", "E"):
+            if not (value.startswith("[") and value.endswith("]")):
+                raise ValueError(f"{name} must be enclosed in brackets")
+            data[name] = [int(number) for number in value[1:-1].split()]
+        else:
+            data[name] = int(value)
+
+    if len(data["P"]) != data["N"] or len(data["E"]) != data["N"]:
+        raise ValueError("P and E must each contain N values")
+
+    return data["N"], data["L"], data["U"], data["P"], data["E"], data["T"]
+
 
 class Problem:
     def _ratio_of_arrays(self):
@@ -113,23 +138,24 @@ class Problem:
         return profit
 
 
-if __name__ == '__main__':
-    random.seed(140)
-    stamp = time_stamp(30)
-    P = [random.randint(0, 10) for _ in stamp]
-    E = [random.randint(0, 10) for _ in stamp]
-    print('E is ', E)
-    print('P is ', P)
 
-    L = 2
-    U = 7
-    T = 100
+if __name__ == "__main__":
+    folder = Path(__file__).resolve().parent
+    files = [path for path in folder.glob("project.*.dat")
+             if path.stem.removeprefix("project.").isdecimal()]
 
-    problema = Problem(stamp, L, U, P, E, T)
-    profit = problema.iterate()
-    energy = sum(e for e, on in zip(E, problema.time_stamp) if on == 1)
+    for path in sorted(files, key=lambda p: int(p.stem.split(".")[1])):
+        N, L, U, P, E, T = parse_dat(path)
+        problema = Problem(time_stamp(N), L, U, P, E, T)
 
-    print('--------------------')
-    print('RESULTADO:', problema.time_stamp)
-    print('PROFIT:', profit)
-    print('ENERGY:', energy)
+        print(f"\n--- {path.name} ---")
+        try:
+            profit = problema.iterate()
+        except ValueError as error:
+            print(error)
+            continue
+
+        energy = sum(e for e, on in zip(E, problema.time_stamp) if on == 1)
+        print("RESULTADO:", problema.time_stamp)
+        print("PROFIT:", profit)
+        print("ENERGY:", energy)
