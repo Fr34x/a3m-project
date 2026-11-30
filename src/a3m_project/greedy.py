@@ -1,5 +1,5 @@
 import random
-
+from pathlib import Path
 
 def time_stamp(N):
     return [0 for _ in range(N)]
@@ -140,7 +140,8 @@ class Problem:
 
 
 if __name__ == "__main__":
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parents[2]
+    print(folder)
     files = [path for path in folder.glob("project.*.dat")
              if path.stem.removeprefix("project.").isdecimal()]
 
