@@ -89,30 +89,69 @@ class Problem:
 
         return ranges
 
+    def _moves_at(self, idx):
+        stamp = self.time_stamp
+        left_on = idx > 0 and stamp[idx - 1] == 1
+        right_on = idx + 1 < len(stamp) and stamp[idx + 1] == 1
+
+        # Keep the separator between two existing runs.
+        if left_on and right_on:
+            return []
+
+        if left_on or right_on:
+            # Walk along the existing run to count its length.
+            step = -1 if left_on else 1
+            length = 1  # Includes the slot we want to add.
+            j = idx + step
+
+            while 0 <= j < len(stamp) and stamp[j] == 1:
+                length += 1
+                j += step
+
+            return [(idx, idx)] if length <= self.U else []
+
+        # Neither neighbor is on, so try starting a new run as before.
+        left, right, ok = self._is_candidate(idx)
+        return self._possible_ranges(idx, left, right, ok)
+
+
     def iterate(self):
         # Count current profit.
         profit = sum(p for p, on in zip(self.P, self.time_stamp) if on == 1)
 
         while profit < self.T:
-            indexes_left = [
-                idx for idx, ratio in self.sorted_ratios
-                if idx not in self.used_indexes
-            ]
+            # indexes_left = [
+            #     idx for idx, ratio in self.sorted_ratios
+            #     if idx not in self.used_indexes
+            # ]
 
-            if not indexes_left:
+            # if not indexes_left:
+            #     raise ValueError(
+            #         f'El greedy se quedó sin índices con beneficio {profit}. '
+            #         f'El objetivo era {self.T}.'
+            #     )
+
+            # best_index = indexes_left[0]
+            # self.used_indexes[best_index] = True
+
+            # left, right, is_candidate = self._is_candidate(best_index)
+            # if not is_candidate:
+            #     continue
+
+            # ranges = self._possible_ranges(best_index, left, right, is_candidate)
+            
+            for idx, _ in self.sorted_ratios:
+                if self.time_stamp[idx] == 1:
+                    continue
+
+                ranges = self._moves_at(idx)
+                if ranges:
+                    break
+            else:
                 raise ValueError(
-                    f'El greedy se quedó sin índices con beneficio {profit}. '
-                    f'El objetivo era {self.T}.'
+                    f"No hay movimientos válidos. "
+                    f"Beneficio {profit}, objetivo {self.T}."
                 )
-
-            best_index = indexes_left[0]
-            self.used_indexes[best_index] = True
-
-            left, right, is_candidate = self._is_candidate(best_index)
-            if not is_candidate:
-                continue
-
-            ranges = self._possible_ranges(best_index, left, right, is_candidate)
 
             # Choose the best range using its global profit/energy ratio.
             best_score = -1
