@@ -120,7 +120,7 @@ if __name__ == '__main__':
     print('E is ', E)
     print('P is ', P)
 
-    L = 1
+    L = 4
     U = 7
     T = 100
 
