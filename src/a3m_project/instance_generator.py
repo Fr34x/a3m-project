@@ -15,7 +15,8 @@ def generate_instance(N, directory, name):
     E = [random.randint(1, 10) for _ in range(N)]
 
 
-# to calculate a feasible min p, we iterate over N making possible runs of 1s (leaving a 0 between them)
+# to calculate a feasible min p, we iterate over N making possible runs of 1s (leaving a 0 between them, 
+# this is the length +1)
 # then count its profit, and use a 60% of the final profit
     profit = 0
     i = 0
@@ -36,6 +37,25 @@ def generate_instance(N, directory, name):
     return path
 
 
+
 if __name__ == "__main__":
 
-    print(generate_instance(10, "/Users/antonio/upc/ammm/a3m-project/src/a3m_project", "instance_N_10"))
+    #print(generate_instance(10, "/Users/antonio/upc/ammm/a3m-project/src/a3m_project", "instance_N_10"))
+
+    #if we want ingreasing size
+
+    def increasing_size_generator(min_size, max_size, increase_factor, directory, name):
+        i = min_size
+        while i <= max_size:
+            generate_instance(i, directory, name+f"{i}")
+            i += increase_factor
+            
+
+    min_size = 5
+    max_size = 15
+    increase_factor = 5
+    directory = "instances/"
+    name = "instance_N_"
+
+    increasing_size_generator(min_size, max_size, increase_factor, directory, name)
+
