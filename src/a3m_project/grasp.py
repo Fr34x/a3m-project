@@ -2,6 +2,11 @@ import json
 import random
 from pathlib import Path
 
+try:
+    from .local_search import Powerplant, local_search
+except ImportError:
+    from local_search import Powerplant, local_search
+
 def time_stamp(N):
     return [0 for _ in range(N)]
 
@@ -116,50 +121,85 @@ class Problem:
         return self._possible_ranges(idx, left, right, ok)
 
 
-    def iterate(self):
+    def iterate(self, alpha=0.3):
         # Count current profit.
         profit = sum(p for p, on in zip(self.P, self.time_stamp) if on == 1)
 
         while profit < self.T:
-            for idx, _ in self.sorted_ratios:
+            # Collect all valid candidate moves across unused slots.
+            candidates = set()
+            for idx in range(len(self.time_stamp)):
                 if self.time_stamp[idx] == 1:
                     continue
 
-                ranges = self._moves_at(idx)
-                if ranges:
-                    break
-            else:
+                for move in self._moves_at(idx):
+                    candidates.add(move)
+
+            if not candidates:
                 raise ValueError(
                     f"No hay movimientos válidos. "
                     f"Beneficio {profit}, objetivo {self.T}."
                 )
 
-            # Choose the best range using its global profit/energy ratio.
-            best_score = -1
-            best_range = None
-
-            for start, end in ranges:
+            # Score each candidate move q(c) and build the value-based RCL.
+            scored_moves = []
+            for start, end in sorted(candidates):
                 range_profit = sum(self.P[start:end + 1])
                 range_energy = sum(self.E[start:end + 1])
                 score = range_profit / (range_energy + 0.1)
+                scored_moves.append(((start, end), score))
 
-                if score > best_score:
-                    best_score = score
-                    best_range = (start, end)
+            q_min = min(score for _, score in scored_moves)
+            q_max = max(score for _, score in scored_moves)
+            threshold = (1.0 - alpha) * q_max + alpha * q_min
+            rcl = [move for move, score in scored_moves if score >= threshold]
+            if not rcl:
+                rcl = [move for move, score in scored_moves if score == q_max]
+
+            # Pick one move at random from the RCL.
+            start, end = random.choice(rcl)
 
             # Apply the selected range and update profit.
-            start, end = best_range
             for i in range(start, end + 1):
                 self.time_stamp[i] = 1
-                print(self.time_stamp)
+                #print(self.time_stamp)
                 self.used_indexes[i] = True
                 profit += self.P[i]
 
         return profit
 
 
+def grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100):
+    powerplant = Powerplant(L=L, U=U, P=P, E=E, T=T)
+    best_solution = None
+    best_profit = None
+    best_energy = None
+
+    for _ in range(max_iterations):
+        problema = Problem(time_stamp(N), L, U, P, E, T)
+        try:
+            problema.iterate(alpha=alpha)
+        except ValueError:
+            continue
+
+        solution = local_search(powerplant, problema.time_stamp)
+        if not powerplant.is_feasable(solution):
+            continue
+
+        energy = powerplant.get_energy_consumption_from_solution(solution)
+        if best_energy is None or energy < best_energy:
+            best_solution = solution
+            best_profit = powerplant.get_profit_from_solution(solution)
+            best_energy = energy
+
+    if best_solution is None:
+        raise ValueError("GRASP no encontró ninguna solución factible.")
+
+    return best_solution, best_profit, best_energy
+
 
 if __name__ == "__main__":
+    random.seed(42)
     folder = Path(__file__).resolve().parents[2]
     print(folder)
     files = [path for path in folder.glob("project.*.dat")
@@ -168,17 +208,15 @@ if __name__ == "__main__":
     results = []
     for path in sorted(files, key=lambda p: int(p.stem.split(".")[1])):
         N, L, U, P, E, T = parse_dat(path)
-        problema = Problem(time_stamp(N), L, U, P, E, T)
 
         print(f"\n--- {path.name} ---")
         try:
-            profit = problema.iterate()
+            solution, profit, energy = grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100)
         except ValueError as error:
             print(error)
             continue
 
-        energy = sum(e for e, on in zip(E, problema.time_stamp) if on == 1)
-        print("RESULTADO:", problema.time_stamp)
+        print("RESULTADO:", solution)
         print("PROFIT:", profit)
         print("ENERGY:", energy)
 
@@ -191,7 +229,7 @@ if __name__ == "__main__":
                 "P": P,
                 "E": E,
                 "T": T,
-                "solution": problema.time_stamp,
+                "solution": solution,
                 "profit": profit,
                 "energy": energy,
             }

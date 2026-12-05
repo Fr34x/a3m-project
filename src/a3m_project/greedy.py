@@ -1,3 +1,4 @@
+import json
 import random
 from pathlib import Path
 
@@ -184,6 +185,7 @@ if __name__ == "__main__":
     files = [path for path in folder.glob("project.*.dat")
              if path.stem.removeprefix("project.").isdecimal()]
 
+    results = []
     for path in sorted(files, key=lambda p: int(p.stem.split(".")[1])):
         N, L, U, P, E, T = parse_dat(path)
         problema = Problem(time_stamp(N), L, U, P, E, T)
@@ -199,3 +201,23 @@ if __name__ == "__main__":
         print("RESULTADO:", problema.time_stamp)
         print("PROFIT:", profit)
         print("ENERGY:", energy)
+
+        results.append(
+            {
+                "instance": path.name,
+                "N": N,
+                "L": L,
+                "U": U,
+                "P": P,
+                "E": E,
+                "T": T,
+                "solution": problema.time_stamp,
+                "profit": profit,
+                "energy": energy,
+            }
+        )
+
+    results_path = folder / "results.json"
+    with open(results_path, "w", encoding="utf-8") as file:
+        json.dump(results, file, indent=2)
+    print(f"\nResults dumped to {results_path}")

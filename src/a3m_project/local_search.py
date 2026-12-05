@@ -1,6 +1,10 @@
 from collections.abc import Iterator
+from dataclasses import dataclass
+import json
+from pathlib import Path
 
 
+@dataclass
 class Powerplant:
     L: int
     U: int
@@ -120,3 +124,31 @@ def _get_runs_from_solution(solution : list[int]) -> list[tuple[int, int]]:
     if run_counter != 0: # extra check is necessary in case the last entry was 1
         runs.append((start_index,len(solution)-1))
     return runs
+
+
+if __name__ == "__main__":
+    results_path = Path(__file__).resolve().parents[2] / "results.json"
+    with open(results_path, encoding="utf-8") as file:
+        greedy_results = json.load(file)
+
+    for entry in greedy_results:
+        powerplant = Powerplant(
+            L=entry["L"],
+            U=entry["U"],
+            P=entry["P"],
+            E=entry["E"],
+            T=entry["T"],
+        )
+        greedy_solution = entry["solution"]
+        greedy_profit = entry["profit"]
+        greedy_energy = entry["energy"]
+
+        ls_solution = local_search(powerplant, greedy_solution)
+        ls_profit = powerplant.get_profit_from_solution(ls_solution)
+        ls_energy = powerplant.get_energy_consumption_from_solution(ls_solution)
+        feasible = powerplant.is_feasable(ls_solution)
+
+        print(f"\n--- {entry['instance']} ---")
+        print(f"GREEDY SOLUTION: {greedy_solution} (profit={greedy_profit}, energy={greedy_energy})")
+        print(f"LOCAL SEARCH:    {ls_solution} (profit={ls_profit}, energy={ls_energy}, feasible={feasible})")
+        print(f"ENERGY SAVED:    {greedy_energy - ls_energy}")
