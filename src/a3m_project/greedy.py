@@ -33,7 +33,6 @@ def parse_dat(filename):
 
 class Problem:
     def _ratio_of_arrays(self):
-        # Avoid division by zero and regularize individual scores.
         return [(i, p / (e + 0.5)) for i, (p, e) in enumerate(zip(self.P, self.E))]
 
     def __init__(self, time_stamps, L, U, P, E, T):
@@ -64,7 +63,6 @@ class Problem:
         while right < n - 1 and right - idx + 1 < self.U and stamp[right + 1] == 0:
             right += 1
 
-        # Leave one zero between the new run and any existing run.
         if left > 0 and stamp[left - 1] == 1:
             left += 1
         if right < n - 1 and stamp[right + 1] == 1:
@@ -95,14 +93,14 @@ class Problem:
         left_on = idx > 0 and stamp[idx - 1] == 1
         right_on = idx + 1 < len(stamp) and stamp[idx + 1] == 1
 
-        # Keep the separator between two existing runs.
+    
         if left_on and right_on:
             return []
 
         if left_on or right_on:
-            # Walk along the existing run to count its length.
+           
             step = -1 if left_on else 1
-            length = 1  # Includes the slot we want to add.
+            length = 1  
             j = idx + step
 
             while 0 <= j < len(stamp) and stamp[j] == 1:
@@ -111,13 +109,12 @@ class Problem:
 
             return [(idx, idx)] if length <= self.U else []
 
-        # Neither neighbor is on, so try starting a new run as before.
         left, right, ok = self._is_candidate(idx)
         return self._possible_ranges(idx, left, right, ok)
 
 
     def iterate(self):
-        # Count current profit.
+
         profit = sum(p for p, on in zip(self.P, self.time_stamp) if on == 1)
 
         while profit < self.T:
@@ -154,7 +151,6 @@ class Problem:
                     f"Beneficio {profit}, objetivo {self.T}."
                 )
 
-            # Choose the best range using its global profit/energy ratio.
             best_score = -1
             best_range = None
 
@@ -167,7 +163,6 @@ class Problem:
                     best_score = score
                     best_range = (start, end)
 
-            # Apply the selected range and update profit.
             start, end = best_range
             for i in range(start, end + 1):
                 self.time_stamp[i] = 1
