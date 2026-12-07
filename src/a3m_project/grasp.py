@@ -2,6 +2,7 @@ import json
 import random
 from pathlib import Path
 
+
 try:
     from .local_search import Powerplant, local_search
 except ImportError:
@@ -199,43 +200,80 @@ def grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100):
 
 
 if __name__ == "__main__":
-    random.seed(42)
-    folder = Path(__file__).resolve().parents[2]
-    print(folder)
-    files = [path for path in folder.glob("project.*.dat")
-             if path.stem.removeprefix("project.").isdecimal()]
+    
+    import json
 
-    results = []
-    for path in sorted(files, key=lambda p: int(p.stem.split(".")[1])):
-        N, L, U, P, E, T = parse_dat(path)
+    with open("instances/instances_10_to_100/grasp_results.json") as f:
+        results = json.load(f)
 
-        print(f"\n--- {path.name} ---")
-        try:
-            solution, profit, energy = grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100)
-        except ValueError as error:
-            print(error)
-            continue
+    totals = {}
+    for alpha, solutions in results.items():
+        if len(solutions) == 10:
+            totals[alpha] = sum(s["energy"] for s in solutions.values())
 
-        print("RESULTADO:", solution)
-        print("PROFIT:", profit)
-        print("ENERGY:", energy)
+    if totals:
+        best_energy = min(totals.values())
+        print("Lowest total energy:", best_energy)
 
-        results.append(
-            {
-                "instance": path.name,
-                "N": N,
-                "L": L,
-                "U": U,
-                "P": P,
-                "E": E,
-                "T": T,
-                "solution": solution,
-                "profit": profit,
-                "energy": energy,
-            }
-        )
+        for alpha, energy in totals.items():
+            if energy == best_energy:
+                print(f"Best alpha: {float(alpha):.2f}")
+    else:
+        print("No alpha solved all 10 instances.")
 
-    results_path = folder / "results.json"
-    with open(results_path, "w", encoding="utf-8") as file:
-        json.dump(results, file, indent=2)
-    print(f"\nResults dumped to {results_path}")
+
+
+
+    # random.seed(42)
+
+    # min_alpha = 0.00
+    # alpha = min_alpha
+    # max_alpha = 1
+    # increase_factor = 0.05
+
+    # results = {}
+
+    # while alpha <= max_alpha:
+
+
+    #     folder = Path("instances/instances_10_to_100/")
+    #     files = [path for path in folder.glob("instance_N_*.dat")]
+    #     solutions = {}
+
+    #     for path in sorted(files, key=lambda p: int(p.stem.split("_")[-1])):
+    #         N, L, U, P, E, T = parse_dat(path)
+
+    #         print(f"\n--- {path.name} ---")
+
+    #         try:
+    #             solution, profit, energy = grasp(N, L, U, P, E, T, alpha=alpha, max_iterations=100)
+
+    #         except ValueError as error:
+    #             print(error)
+    #             continue
+
+    #         print("RESULTADO:", solution)
+    #         print("PROFIT:", profit)
+    #         print("ENERGY:", energy)
+
+    #         solutions[path.name] = {
+    #                 "instance": path.name,
+    #                 "N": N,
+    #                 "L": L,
+    #                 "U": U,
+    #                 "P": P,
+    #                 "E": E,
+    #                 "T": T,
+    #                 "solution": solution,
+    #                 "profit": profit,
+    #                 "energy": energy,
+    #             }
+
+    #     results[alpha] = solutions
+    #     alpha += increase_factor
+
+    # results_path = folder / "grasp_results.json"
+    # with open(results_path, "w", encoding="utf-8") as file:
+    #     json.dump(results, file, indent=2)
+
+

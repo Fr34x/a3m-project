@@ -51,10 +51,10 @@ if __name__ == "__main__":
             i += increase_factor
             
 
-    min_size = 5
-    max_size = 15
-    increase_factor = 5
-    directory = "instances/"
+    min_size = 10
+    max_size = 1000
+    increase_factor = 10
+    directory = "instances/instances_10_to_100/"
     name = "instance_N_"
 
     increasing_size_generator(min_size, max_size, increase_factor, directory, name)
