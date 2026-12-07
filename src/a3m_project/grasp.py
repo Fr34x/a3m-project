@@ -200,29 +200,6 @@ def grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100):
 
 
 if __name__ == "__main__":
-    
-    import json
-
-    with open("instances/instances_10_to_100/grasp_results.json") as f:
-        results = json.load(f)
-
-    totals = {}
-    for alpha, solutions in results.items():
-        if len(solutions) == 10:
-            totals[alpha] = sum(s["energy"] for s in solutions.values())
-
-    if totals:
-        best_energy = min(totals.values())
-        print("Lowest total energy:", best_energy)
-
-        for alpha, energy in totals.items():
-            if energy == best_energy:
-                print(f"Best alpha: {float(alpha):.2f}")
-    else:
-        print("No alpha solved all 10 instances.")
-
-
-
 
     # random.seed(42)
 
@@ -236,7 +213,7 @@ if __name__ == "__main__":
     # while alpha <= max_alpha:
 
 
-    #     folder = Path("instances/instances_10_to_100/")
+    #     folder = Path("instances/instances_5_to_100/")
     #     files = [path for path in folder.glob("instance_N_*.dat")]
     #     solutions = {}
 
@@ -277,3 +254,27 @@ if __name__ == "__main__":
     #     json.dump(results, file, indent=2)
 
 
+# now we count the total energy for each alpha, targeting the alphas that have the least energy total 
+    import json
+
+    with open("instances/instances_5_to_100/grasp_results.json") as f:
+        results = json.load(f)
+
+    instance_names = set()
+    for solutions in results.values():
+        instance_names.update(solutions.keys())
+
+    totals = {}
+    for alpha, solutions in results.items():
+        if solutions and solutions.keys() == instance_names:
+            totals[alpha] = sum(s["energy"] for s in solutions.values())
+
+    if totals:
+        best_energy = min(totals.values())
+        print("Lowest total energy:", best_energy)
+
+        for alpha, energy in totals.items():
+            if energy == best_energy:
+                print(f"Best alpha: {float(alpha):.2f}")
+    else:
+        print("No alpha solved all instances recorded")

@@ -11,8 +11,8 @@ def generate_instance(N, directory, name):
 
     L = random.randint(1, N)
     U = random.randint(L, N)
-    P = [random.randint(1, 10) for _ in range(N)]
-    E = [random.randint(1, 10) for _ in range(N)]
+    P = [random.randint(0, 10) for _ in range(N)]
+    E = [random.randint(0, 10) for _ in range(N)]
 
 
 # to calculate a feasible min p, we iterate over N making possible runs of 1s (leaving a 0 between them, 
@@ -51,10 +51,10 @@ if __name__ == "__main__":
             i += increase_factor
             
 
-    min_size = 10
-    max_size = 1000
-    increase_factor = 10
-    directory = "instances/instances_10_to_100/"
+    min_size = 5
+    max_size = 100
+    increase_factor = 5
+    directory = "instances/instances_5_to_100/"
     name = "instance_N_"
 
     increasing_size_generator(min_size, max_size, increase_factor, directory, name)
