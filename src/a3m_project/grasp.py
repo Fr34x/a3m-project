@@ -39,7 +39,6 @@ def parse_dat(filename):
 
 class Problem:
     def _ratio_of_arrays(self):
-        # Avoid division by zero and regularize individual scores.
         return [(i, p / (e + 0.5)) for i, (p, e) in enumerate(zip(self.P, self.E))]
 
     def __init__(self, time_stamps, L, U, P, E, T):
@@ -101,14 +100,13 @@ class Problem:
         left_on = idx > 0 and stamp[idx - 1] == 1
         right_on = idx + 1 < len(stamp) and stamp[idx + 1] == 1
 
-        # Keep the separator between two existing runs.
         if left_on and right_on:
             return []
 
         if left_on or right_on:
-            # Walk along the existing run to count its length.
+          
             step = -1 if left_on else 1
-            length = 1  # Includes the slot we want to add.
+            length = 1  
             j = idx + step
 
             while 0 <= j < len(stamp) and stamp[j] == 1:
@@ -117,17 +115,15 @@ class Problem:
 
             return [(idx, idx)] if length <= self.U else []
 
-        # Neither neighbor is on, so try starting a new run as before.
         left, right, ok = self._is_candidate(idx)
         return self._possible_ranges(idx, left, right, ok)
 
 
     def iterate(self, alpha=0.3):
-        # Count current profit.
+
         profit = sum(p for p, on in zip(self.P, self.time_stamp) if on == 1)
 
         while profit < self.T:
-            # Collect all valid candidate moves across unused slots.
             candidates = set()
             for idx in range(len(self.time_stamp)):
                 if self.time_stamp[idx] == 1:
@@ -142,7 +138,6 @@ class Problem:
                     f"Beneficio {profit}, objetivo {self.T}."
                 )
 
-            # Score each candidate move q(c) and build the value-based RCL.
             scored_moves = []
             for start, end in sorted(candidates):
                 range_profit = sum(self.P[start:end + 1])
@@ -157,10 +152,9 @@ class Problem:
             if not rcl:
                 rcl = [move for move, score in scored_moves if score == q_max]
 
-            # Pick one move at random from the RCL.
             start, end = random.choice(rcl)
 
-            # Apply the selected range and update profit.
+            
             for i in range(start, end + 1):
                 self.time_stamp[i] = 1
                 #print(self.time_stamp)
@@ -214,7 +208,7 @@ if __name__ == "__main__":
     while alpha <= max_alpha:
 
 
-        folder = Path("instances/instances_10_to_500_difficult_L_half_N")
+        folder = Path("instances/instances_5_to_100_difficult_L_half_N")
         files = [path for path in folder.glob("instance_N_*.dat")]
         solutions = {}
 
@@ -258,7 +252,7 @@ if __name__ == "__main__":
 # now we count the total energy for each alpha, targeting the alphas that have the least energy total 
     import json
 
-    with open("instances/instances_10_to_500_difficult_L_half_N/grasp_results.json") as f:
+    with open("instances/instances_5_to_100_difficult_L_half_N/grasp_results.json") as f:
         results = json.load(f)
 
     instance_names = set()
