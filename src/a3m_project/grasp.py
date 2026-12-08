@@ -201,63 +201,63 @@ def grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100):
 
 if __name__ == "__main__":
 
-    # random.seed(42)
+    random.seed(42)
 
-    # min_alpha = 0.00
-    # alpha = min_alpha
-    # max_alpha = 1
-    # increase_factor = 0.05
+    min_alpha = 0.00
+    alpha = min_alpha
+    max_alpha = 1
+    increase_factor = 0.05
 
-    # results = {}
+    results = {}
 
-    # while alpha <= max_alpha:
+    while alpha <= max_alpha:
 
 
-    #     folder = Path("instances/instances_5_to_100/")
-    #     files = [path for path in folder.glob("instance_N_*.dat")]
-    #     solutions = {}
+        folder = Path("instances/instances_10_to_500_difficult_L_half_N/")
+        files = [path for path in folder.glob("instance_N_*.dat")]
+        solutions = {}
 
-    #     for path in sorted(files, key=lambda p: int(p.stem.split("_")[-1])):
-    #         N, L, U, P, E, T = parse_dat(path)
+        for path in sorted(files, key=lambda p: int(p.stem.split("_")[-1])):
+            N, L, U, P, E, T = parse_dat(path)
 
-    #         print(f"\n--- {path.name} ---")
+            print(f"\n--- {path.name} ---")
 
-    #         try:
-    #             solution, profit, energy = grasp(N, L, U, P, E, T, alpha=alpha, max_iterations=100)
+            try:
+                solution, profit, energy = grasp(N, L, U, P, E, T, alpha=alpha, max_iterations=100)
 
-    #         except ValueError as error:
-    #             print(error)
-    #             continue
+            except ValueError as error:
+                print(error)
+                continue
 
-    #         print("RESULTADO:", solution)
-    #         print("PROFIT:", profit)
-    #         print("ENERGY:", energy)
+            print("RESULTADO:", solution)
+            print("PROFIT:", profit)
+            print("ENERGY:", energy)
 
-    #         solutions[path.name] = {
-    #                 "instance": path.name,
-    #                 "N": N,
-    #                 "L": L,
-    #                 "U": U,
-    #                 "P": P,
-    #                 "E": E,
-    #                 "T": T,
-    #                 "solution": solution,
-    #                 "profit": profit,
-    #                 "energy": energy,
-    #             }
+            solutions[path.name] = {
+                    "instance": path.name,
+                    "N": N,
+                    "L": L,
+                    "U": U,
+                    "P": P,
+                    "E": E,
+                    "T": T,
+                    "solution": solution,
+                    "profit": profit,
+                    "energy": energy,
+                }
 
-    #     results[alpha] = solutions
-    #     alpha += increase_factor
+        results[alpha] = solutions
+        alpha += increase_factor
 
-    # results_path = folder / "grasp_results.json"
-    # with open(results_path, "w", encoding="utf-8") as file:
-    #     json.dump(results, file, indent=2)
+    results_path = folder / "grasp_results.json"
+    with open(results_path, "w", encoding="utf-8") as file:
+        json.dump(results, file, indent=2)
 
 
 # now we count the total energy for each alpha, targeting the alphas that have the least energy total 
     import json
 
-    with open("instances/instances_5_to_100/grasp_results.json") as f:
+    with open("instances/instances_10_to_500_difficult_L_half_N//grasp_results.json") as f:
         results = json.load(f)
 
     instance_names = set()

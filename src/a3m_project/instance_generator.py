@@ -6,10 +6,7 @@ from pathlib import Path
 
 def generate_instance(N, directory, name):
     
-    if N < 1:
-        print("N must be at least 1")
-
-    L = random.randint(1, N)
+    L = random.randint(1, math.ceil(N/2))
     U = random.randint(L, N)
     P = [random.randint(0, 10) for _ in range(N)]
     E = [random.randint(0, 10) for _ in range(N)]
@@ -24,7 +21,8 @@ def generate_instance(N, directory, name):
         length = random.randint(L, min(U, N - i)) 
         profit += sum(P[i:i+length])
         i += length + 1
-    T = math.ceil(0.6 * profit)
+    #T = math.ceil(0.6 * profit)
+    T = math.ceil(0.8 * (profit*1.2))
 
 
     directory = Path(directory)
@@ -51,10 +49,10 @@ if __name__ == "__main__":
             i += increase_factor
             
 
-    min_size = 5
-    max_size = 100
-    increase_factor = 5
-    directory = "instances/instances_5_to_100/"
+    min_size = 50
+    max_size = 500
+    increase_factor = 50
+    directory = "instances/instances_10_to_500_difficult_L_half_N/"
     name = "instance_N_"
 
     increasing_size_generator(min_size, max_size, increase_factor, directory, name)
