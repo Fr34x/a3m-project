@@ -182,8 +182,9 @@ def grasp(N, L, U, P, E, T, alpha=0.3, max_iterations=100):
             problema.iterate(alpha=alpha)
         except ValueError:
             continue
-
-        solution = local_search(powerplant, problema.time_stamp)
+        
+        solution = problema.time_stamp
+        #solution = local_search(powerplant, problema.time_stamp)
         if not powerplant.is_feasable(solution):
             continue
 
@@ -213,7 +214,7 @@ if __name__ == "__main__":
     while alpha <= max_alpha:
 
 
-        folder = Path("instances/instances_10_to_500_difficult_L_half_N/")
+        folder = Path("instances/instances_10_to_500_difficult_L_half_N")
         files = [path for path in folder.glob("instance_N_*.dat")]
         solutions = {}
 
@@ -257,7 +258,7 @@ if __name__ == "__main__":
 # now we count the total energy for each alpha, targeting the alphas that have the least energy total 
     import json
 
-    with open("instances/instances_10_to_500_difficult_L_half_N//grasp_results.json") as f:
+    with open("instances/instances_10_to_500_difficult_L_half_N/grasp_results.json") as f:
         results = json.load(f)
 
     instance_names = set()
@@ -270,6 +271,7 @@ if __name__ == "__main__":
             totals[alpha] = sum(s["energy"] for s in solutions.values())
 
     if totals:
+        print(totals)
         best_energy = min(totals.values())
         print("Lowest total energy:", best_energy)
 

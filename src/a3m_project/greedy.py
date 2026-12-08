@@ -175,17 +175,15 @@ class Problem:
 
 
 if __name__ == "__main__":
-    folder = Path(__file__).resolve().parents[2]
-    print(folder)
-    files = [path for path in folder.glob("project.*.dat")
-             if path.stem.removeprefix("project.").isdecimal()]
 
+    folder = Path("instances/instances_10_to_500_difficult_L_half_N/")
+    files = [path for path in folder.glob("instance_N_*.dat")]
+    
     results = []
-    for path in sorted(files, key=lambda p: int(p.stem.split(".")[1])):
+    for path in sorted(files, key=lambda p: int(p.stem.split("-")[-1])):
         N, L, U, P, E, T = parse_dat(path)
         problema = Problem(time_stamp(N), L, U, P, E, T)
 
-        print(f"\n--- {path.name} ---")
         try:
             profit = problema.iterate()
         except ValueError as error:
@@ -212,7 +210,7 @@ if __name__ == "__main__":
             }
         )
 
-    results_path = folder / "results.json"
+    results_path = folder / "greedy.json"
     with open(results_path, "w", encoding="utf-8") as file:
         json.dump(results, file, indent=2)
     print(f"\nResults dumped to {results_path}")
